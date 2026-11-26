@@ -1,6 +1,7 @@
 package com.shopforge.store.auth;
 
-import com.shopforge.store.auth.dto.AuthResponse;
+import com.shopforge.store.auth.dto.LoginResponse;
+import com.shopforge.store.auth.dto.RegisterResponse;
 import com.shopforge.store.auth.dto.LoginRequest;
 import com.shopforge.store.auth.dto.RegisterRequest;
 import jakarta.validation.Valid;
@@ -21,12 +22,12 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest loginRequest){
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest loginRequest){
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(authService.login(loginRequest));
     }
 
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest registerRequest) {
+    public ResponseEntity<RegisterResponse> register(@Valid @RequestBody RegisterRequest registerRequest) {
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(registerRequest));
     }
 }

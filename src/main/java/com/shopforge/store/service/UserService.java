@@ -1,7 +1,7 @@
 package com.shopforge.store.service;
 
 import com.shopforge.store.auth.dto.LoginRequest;
-import com.shopforge.store.auth.dto.AuthResponse;
+import com.shopforge.store.auth.dto.RegisterResponse;
 import com.shopforge.store.model.User;
 import com.shopforge.store.repository.UserRepository;
 import jakarta.transaction.Transactional;
@@ -89,10 +89,10 @@ public class UserService {
         });
     }
 
-    public AuthResponse login(LoginRequest loginRequest) {
+    public RegisterResponse login(LoginRequest loginRequest) {
         return userRepository.findUserByUsername(loginRequest.username())
                 .filter(user -> passwordEncoder.matches(loginRequest.password(), user.getPassword()))
-                .map(user -> new AuthResponse("Success, logged in as ", user.getUsername()))
+                .map(user -> new RegisterResponse("Success, logged in as ", user.getUsername()))
                 .orElseThrow(() -> new IllegalArgumentException("Invalid username or password"));
     }
 }

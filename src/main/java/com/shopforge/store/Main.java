@@ -1,12 +1,9 @@
 package com.shopforge.store;
 
-import com.shopforge.store.auth.AuthService;
 import com.shopforge.store.auth.dto.LoginRequest;
-import com.shopforge.store.auth.dto.AuthResponse;
-import com.shopforge.store.exception.InsufficientFundsException;
+import com.shopforge.store.auth.dto.RegisterResponse;
 import com.shopforge.store.model.Product;
 import com.shopforge.store.model.User;
-import com.shopforge.store.service.CartService;
 import com.shopforge.store.service.OrderService;
 import com.shopforge.store.service.ProductService;
 import com.shopforge.store.service.UserService;
@@ -22,19 +19,16 @@ import java.util.Scanner;
 
 @SpringBootApplication
 public class Main {
-    public static void main(String[] args) throws InsufficientFundsException {
+    public static void main(String[] args) {
         ConfigurableApplicationContext context = SpringApplication.run(Main.class, args);
         UserService userService = context.getBean(UserService.class);
         ProductService productService = context.getBean(ProductService.class);
         OrderService orderService = context.getBean(OrderService.class);
-        CartService cartService = context.getBean(CartService.class);
-        AuthService authService = context.getBean(AuthService.class);
         List<Product> cartProducts = new ArrayList<>();
         Scanner scanner = new Scanner(System.in);
 
         boolean running = true;
         Optional<User> currentUser = Optional.empty();
-        System.out.println("DB_URL=" + System.getenv("DB_URL"));
 
         while (running) {
             if (currentUser.isEmpty()) {
@@ -62,7 +56,7 @@ public class Main {
                     String loginPassword = scanner.nextLine();
                     LoginRequest loginRequest = new LoginRequest(loginUsername, loginPassword);
                     try {
-                        AuthResponse authResponse = userService.login(loginRequest);
+                        RegisterResponse authResponse = userService.login(loginRequest);
                         System.out.println(authResponse.message() + authResponse.username());
                         currentUser = userService.getUserByUsername(loginUsername);
                     } catch (IllegalArgumentException e) {
