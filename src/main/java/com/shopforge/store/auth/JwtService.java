@@ -1,7 +1,7 @@
 package com.shopforge.store.auth;
 
-import com.shopforge.store.model.User;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class JwtService {
@@ -22,7 +23,12 @@ public class JwtService {
 
     public String generateToken(Authentication authentication) {
         JwsHeader jwsHeader = JwsHeader.with(MacAlgorithm.HS256).build();
-        List<User.Role> roles = null;
+
+        List<String> roles = authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority).filter(Objects::nonNull)
+                .filter(s -> s.startsWith("ROLE_"))
+                .toList();
+
         JwtClaimsSet jwtClaimsSet = JwtClaimsSet.builder()
                 .issuer("forgeshop")
                 .subject(authentication.getName())
@@ -30,6 +36,7 @@ public class JwtService {
                 .expiresAt(Instant.now().plusSeconds(900))
                 .claim("roles", roles)
                 .build();
+
         return jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, jwtClaimsSet)).getTokenValue();
     }
 }
